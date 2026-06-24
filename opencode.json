@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "diff-explainer": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["server.py"],
+      "cwd": "/path/to/diff-explainer"
+    }
+  }
+}
