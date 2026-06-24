@@ -51,6 +51,10 @@ def parse_files(diff_text: str) -> List[FileChange]:
             current_file = match.group(1) if match else "unknown"
             additions = 0
             deletions = 0
+        elif line.startswith("+++ /dev/null"):
+            current_file = current_file  # file deleted, keep the a/ path
+        elif line.startswith("--- a/") and current_file == "unknown":
+            current_file = line[6:]  # fallback for deleted files
         elif line.startswith("+") and not line.startswith("+++"):
             additions += 1
         elif line.startswith("-") and not line.startswith("---"):
@@ -92,7 +96,7 @@ def _call_llm(diff_text: str, files: List[FileChange], risks: List[RiskFlag]) ->
     except ImportError:
         return None
 
-    client = OpenAI(api_key=api_key)
+    client = OpenAI(api_key=api_key, timeout=30.0)
 
     file_list = "\n".join(f"- {f.path} (+{f.additions}/-{f.deletions})" for f in files)
     risk_list = "\n".join(f"- [{r.severity.value}] {r.description}" for r in risks) or "None detected"
